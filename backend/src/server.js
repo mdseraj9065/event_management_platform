@@ -27,7 +27,7 @@ app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5174" ,
 // app.use(express.json({ limit: "2mb" }));
 app.use(express.urlencoded({extended : true}));
 app.use(express.json({limit:"2mb"}));
-app.use("/uploads",express.static("uploads",{setHeaders:res=>res.setHeader("X-Content-Type-Options","nosniff")}));
+app.use("/uploads",express.static("uploads",{setHeaders:(res)=>res.setHeader("X-Content-Type-Options","nosniff")}));
 
 app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
 app.use("/api/auth", authRoutes);

@@ -1,17 +1,16 @@
+import "dotenv/config";
 import { v2 as cloudinary } from "cloudinary";
 import multer from "multer";
-import {mkdirSync} from "fs";
-import {randomUUID} from "crypto";
-import path from "path";
-const localDir=path.resolve("uploads"); mkdirSync(localDir,{recursive:true});
-import {CloudinaryStorage} from "multer-storage-cloudinary";
+import { CloudinaryStorage } from "multer-storage-cloudinary";
 
+// Cloudinary configuration
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
   api_key: process.env.CLOUDINARY_API_KEY,
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
+// Validate image type
 const fileFilter = (req, file, cb) => {
   const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
 
@@ -22,6 +21,7 @@ const fileFilter = (req, file, cb) => {
   }
 };
 
+// Cloudinary storage
 const cloudStorage = new CloudinaryStorage({
   cloudinary,
   params: {
@@ -30,17 +30,13 @@ const cloudStorage = new CloudinaryStorage({
   },
 });
 
+// Multer configuration
 const uploadLogo = multer({
-  storage: process.env.CLOUDINARY_CLOUD_NAME ? cloudStorage : multer.diskStorage({destination:localDir,filename:(req,file,cb)=>cb(null,randomUUID()+({"image/jpeg":".jpg","image/png":".png","image/webp":".webp"}[file.mimetype]))}),
+  storage: cloudStorage,
   fileFilter,
   limits: {
-    fileSize: 5 * 1024 * 1024,
+    fileSize: 4 * 1024 * 1024,
   },
 });
 
-
-
-
-export {cloudinary, uploadLogo};
-
-
+export { cloudinary, uploadLogo };
