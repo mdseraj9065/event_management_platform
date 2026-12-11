@@ -5,7 +5,16 @@ import Organization from "../models/Organization.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { ValidationError } from "../utils/errorHandler.util.js";
 
-const makeToken = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "7d" });
+// const makeToken = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "7d" });
+const makeToken = (id) => {
+  if (!process.env.JWT_SECRET) {
+    throw new Error("JWT_SECRET is not configured");
+  }
+
+  return jwt.sign({ id }, process.env.JWT_SECRET, {
+    expiresIn: "7d",
+  });
+};
 
 export const register = asyncHandler(async (req, res) => {
   const { name, phone, password, description} = req.body;
@@ -56,7 +65,7 @@ export const login = asyncHandler(async (req, res) => {
     return res.status(401).json({ message: "Invalid email or password" });
 
   if (!organization.isActive) return res.status(403).json({ message: "Organization account is deactivated" });
-  
+
   res.json({ token: makeToken(organization.id), organization: { id: organization.id, name: organization.name, email: organization.email } });
 });
 
