@@ -50,6 +50,7 @@ export class AuthorizationError extends Error {
 }
 
 export const errorHandler=(err,req,res,next)=>{
+  console.error("Backend error:", err.stack || err.message);
  if(res.headersSent)return next(err);
  const status=err.status || (err.code===11000?409:err.name==="VersionError"?409:["ValidationError","CastError","MulterError"].includes(err.name)?400:500);
  if(status>=500)console.error(err.message);
