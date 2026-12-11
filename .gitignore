@@ -1,0 +1,15 @@
+node_modules/
+.env
+.env.*
+!.env.example
+dist/
+uploads/
+.DS_Store
+
+backend/.env
+backend/node_modules
+backend/package-lock.json
+frontend/.env
+frontend/node_modules
+frontend/package-lock.json
+
