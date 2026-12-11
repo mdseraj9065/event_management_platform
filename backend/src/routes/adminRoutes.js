@@ -7,6 +7,10 @@ import Registration from '../models/Registration.js';
 import {asyncHandler} from '../utils/asyncHandler.js';
 const router=Router();
 router.post('/login',asyncHandler(async(req,res)=>{
+
+    console.log("data is /////////", req.body);
+    console.log("amin final ///////", process.env.ADMIN_EMAIL);
+    console.log("amin pass /////////", process.env.ADMIN_PASSWORD_HASH);
  if(!process.env.ADMIN_EMAIL||!process.env.ADMIN_PASSWORD_HASH||req.body.email!==process.env.ADMIN_EMAIL||typeof req.body.password!=='string'||!await bcrypt.compare(req.body.password,process.env.ADMIN_PASSWORD_HASH))return res.status(401).json({message:'Invalid admin credentials'});
  res.json({token:jwt.sign({role:'platform-admin'},process.env.JWT_SECRET,{expiresIn:'2h',audience:'platform-admin'})});
 }));

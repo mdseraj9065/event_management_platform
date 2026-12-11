@@ -14,6 +14,8 @@ export const saveFields=asyncHandler(async(req,res)=>{
  if(!clean.some(f=>f.type==='email'&&f.required))fail('Keep at least one required email field for confirmation');
  req.event.formFields=clean;await req.event.save();res.json(req.event.formFields);
 });
+
+
 export const saveTickets=asyncHandler(async(req,res)=>{
  const {tickets,maxRegistrations,registrationStart,registrationEnd}=req.body;
  if(!Array.isArray(tickets)||!tickets.length||tickets.length>50)fail('Add 1–50 categories');

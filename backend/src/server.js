@@ -9,14 +9,23 @@ import eventRoutes from "./routes/eventRoutes.js";
 import { errorHandler } from "./utils/errorHandler.util.js";
 // import { json } from "stream/consumers";
 
+console.log("CLIENT_URL:", JSON.stringify(process.env.CLIENT_URL));
+console.log("PORT:", process.env.PORT);
+
 const app = express();
+
+app.use((req, res, next) => {
+  console.log("Method:", req.method);
+  console.log("URL:", req.originalUrl);
+  console.log("Origin:", req.headers.origin);
+  next();
+});
 
 app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5174" }));
 // app.use(express.json({ limit: "2mb" }));
 app.use(express.urlencoded({extended : true}));
 app.use(express.json({limit:"2mb"}));
 app.use("/uploads",express.static("uploads",{setHeaders:res=>res.setHeader("X-Content-Type-Options","nosniff")}));
-
 
 app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
 app.use("/api/auth", authRoutes);
@@ -31,7 +40,7 @@ app.use("/api/events", eventRoutes);
 
 app.use(errorHandler);
 
-const port = process.env.PORT || 5000;
+const port = process.env.PORT || 5001;
 
 if(!process.env.JWT_SECRET || process.env.JWT_SECRET.length<32)throw new Error("Set JWT_SECRET (32+ characters)");
 connectDB().then(()=>app.listen(port,()=>console.log(`API running on ${port}`))).catch(err=>{console.error(err.message);process.exit(1)});

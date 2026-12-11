@@ -29,6 +29,7 @@ export const register = asyncHandler(async (req, res) => {
   const url = imageUrl(req.file);
   const publicId = req.file.filename;
   const hashPass = await bcrypt.hash(password, 12);
+  console.log("hash password //////////", hashPass);
 
   const organization = await Organization.create({
     name, 

@@ -22,7 +22,7 @@ cd frontend
 npm install
 npm run dev
 ```
-Open http://localhost:5173. Frontend environment file is optional for local defaults. If dependency installation reports a peer conflict in the original Cloudinary packages, use `npm install --legacy-peer-deps` in backend. If platform-specific frontend packages are missing, remove node_modules and reinstall on your own OS (regenerate the lockfile only if necessary).
+Open http://localhost:5174. Frontend environment file is optional for local defaults. If dependency installation reports a peer conflict in the original Cloudinary packages, use `npm install --legacy-peer-deps` in backend. If platform-specific frontend packages are missing, remove node_modules and reinstall on your own OS (regenerate the lockfile only if necessary).
 
 ## Demo account
 No real accounts or secrets are embedded. Create a test organization from `/register` using a sample JPG/PNG logo, name `Demo Organization`, email `demo@example.com`, phone `9876543210`, and password `DemoPass123!`. These are suggested local test credentials, not pre-seeded. Do not use these credentials on a public deployment. Admin is optional: set ADMIN_EMAIL and ADMIN_PASSWORD_HASH in backend .env; generate the hash in backend with `node --input-type=module -e "import bcrypt from 'bcryptjs'; console.log(await bcrypt.hash('YOUR_UNIQUE_PASSWORD',12))"`. Open `/admin` with your chosen credentials.

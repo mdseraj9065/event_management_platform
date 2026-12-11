@@ -806,7 +806,7 @@ export function LandingPreview({ page, event }) {
         )}
 
         {/* Gallery */}
-        {page.images?.length > 0 && (
+        {/* {page.images?.length > 0 && (
           <div className="mb-12 grid gap-4 sm:grid-cols-2">
             {page.images.map((image, index) => (
               <img
@@ -817,7 +817,7 @@ export function LandingPreview({ page, event }) {
               />
             ))}
           </div>
-        )}
+        )} */}
 
         {/* Dynamic sections */}
         {(page.sections || [])

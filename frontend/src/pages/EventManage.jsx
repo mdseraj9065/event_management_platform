@@ -22,6 +22,36 @@ const localDate = (v) =>
         .toISOString()
         .slice(0, 16)
     : "";
+
+// datetime-local has minute precision; round up so no past time is accepted.
+const getMinStart = () =>
+  localDate(new Date(Math.ceil(Date.now() / 60000) * 60000));
+const validDate = (value) =>
+  Boolean(value) && Number.isFinite(new Date(value).getTime());
+const getMinEndDate = (start, minimum = getMinStart()) => {
+  if (!validDate(start)) return minimum;
+  const afterStart = localDate(new Date(new Date(start).getTime() + 60000));
+  return afterStart > minimum ? afterStart : minimum;
+};
+function startError(value, savedStart, now = Date.now()) {
+  if (!value) return "Registration opening date is required.";
+  if (!validDate(value)) return "Enter a valid opening date and time.";
+  const isExistingStart = value === localDate(savedStart);
+  if (new Date(value).getTime() < now && !isExistingStart)
+    return "Opening date and time cannot be in the past.";
+  return "";
+}
+function endError(value, start, now = Date.now()) {
+  if (!value) return "Registration closing date is required.";
+  if (!validDate(value)) return "Enter a valid closing date and time.";
+  if (new Date(value).getTime() < now)
+    return "Closing date and time cannot be in the past.";
+  if (!validDate(start)) return "Select a valid opening date first.";
+  if (new Date(value).getTime() <= new Date(start).getTime())
+    return "Closing time must be after the opening time.";
+  return "";
+}
+
 const safeCsv = (v) =>
   '"' +
   String(v ?? "")
@@ -45,6 +75,19 @@ export default function EventManage() {
     [category, setCategory] = useState(""),
     [from, setFrom] = useState(""),
     [to, setTo] = useState("");
+  const [minStart, setMinStart] = useState(getMinStart);
+  const [dateTouched, setDateTouched] = useState({ start: false, end: false });
+  useEffect(() => {
+    const timer = setInterval(() => setMinStart(getMinStart()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  const savedStart = data?.event?.registrationStart;
+  const openingError = startError(start, savedStart);
+  const closingError = endError(end, start);
+  const dateErrors = {
+    start: dateTouched.start ? openingError : "",
+    end: dateTouched.end ? closingError : "",
+  };
   async function load() {
     const { data: d } = await api.get(`/events/${id}/participants`);
     setData(d);
@@ -56,6 +99,7 @@ export default function EventManage() {
     );
     setStart(localDate(d.event.registrationStart));
     setEnd(localDate(d.event.registrationEnd));
+    setDateTouched({ start: false, end: false });
   }
   useEffect(() => {
     load().catch((e) =>
@@ -82,6 +126,29 @@ export default function EventManage() {
   function ticket(i, patch) {
     setTickets((a) => a.map((t, j) => (i === j ? { ...t, ...patch } : t)));
   }
+
+  function handleStartDate(value) {
+    setStart(value);
+    setMessage("");
+    setDateTouched((prev) => ({ ...prev, start: true }));
+    if (end && (!validDate(value) || new Date(end) <= new Date(value))) {
+      setEnd("");
+      setDateTouched((prev) => ({ ...prev, end: true }));
+    }
+  }
+
+  function handleEndDate(value) {
+    setEnd(value);
+    setMessage("");
+    setDateTouched((prev) => ({ ...prev, end: true }));
+  }
+
+  function validateDates() {
+    setDateTouched({ start: true, end: true });
+    const now = Date.now();
+    return !startError(start, savedStart, now) && !endError(end, start, now);
+  }
+
   if (!data) return <p className="p-6">{error || "Loading event…"}</p>;
   const { event, registrations } = data;
   const remaining = Math.max(
@@ -143,17 +210,23 @@ export default function EventManage() {
       </Link>
       <h1 className="text-3xl font-bold">{event.name}</h1>
       <div className="flex flex-wrap gap-2">
-        <Link className={btn} to={`/events/${id}/edit`}>
+        <Link
+          className={`${btn} hover:bg-indigo-600 hover:text-white`}
+          to={`/events/${id}/edit`}
+        >
           Edit details
         </Link>
-        <Link className={btn} to={`/events/${id}/builder`}>
+        <Link
+          className={`${btn} hover:bg-indigo-600 hover:text-white`}
+          to={`/events/${id}/builder`}
+        >
           Landing page builder
         </Link>
         {["published", "draft", "closed", "cancelled"].map((status) => (
           <button
             key={status}
             disabled={busy}
-            className={btn}
+            className={`${btn} hover:bg-indigo-600 hover:text-white`}
             onClick={() => act(() => api.patch(`/events/${id}`, { status }))}
           >
             {
@@ -168,7 +241,7 @@ export default function EventManage() {
         ))}
         {["published", "closed"].includes(event.status) && (
           <a
-            className={btn}
+            className={`${btn} hover:bg-indigo-600 hover:text-white`}
             href={`/event/${event.slug}`}
             target="_blank"
             rel="noreferrer"
@@ -307,7 +380,7 @@ export default function EventManage() {
           ))}
           <div className="flex gap-2 flex-wrap">
             <button
-              className={btn}
+              className={`${btn} bg-indigo-600 text-white hover:bg-indigo-700`}
               onClick={() =>
                 setFields((a) => [
                   ...a,
@@ -327,7 +400,7 @@ export default function EventManage() {
               + Add field
             </button>
             <button
-              className={btn}
+              className={`${btn} bg-indigo-600 text-white hover:bg-indigo-700`}
               disabled={busy}
               onClick={() =>
                 act(() =>
@@ -417,40 +490,93 @@ export default function EventManage() {
                 onChange={(e) => setLimit(e.target.value)}
               />
             </label>
-            <label>
-              Registration opens
+            <div>
+              <label htmlFor="registrationStart" className="block font-medium">
+                Registration opens <span className="text-red-500">*</span>
+              </label>
               <input
+                id="registrationStart"
                 type="datetime-local"
-                className={input}
+                className={`${input} mt-1 outline-none ${dateErrors.start ? "border-red-500 bg-red-50 focus:ring-1 focus:ring-red-500" : "border-gray-300 focus:border-indigo-600"}`}
                 value={start}
-                onChange={(e) => setStart(e.target.value)}
+                min={
+                  start && start === localDate(savedStart) && start < minStart
+                    ? start
+                    : minStart
+                }
+                onChange={(e) => handleStartDate(e.target.value)}
+                onBlur={() =>
+                  setDateTouched((prev) => ({ ...prev, start: true }))
+                }
+                aria-invalid={!!dateErrors.start}
+                aria-describedby="start-error"
+                required
               />
-            </label>
-            <label>
-              Registration closes
+              <p
+                id="start-error"
+                role={dateErrors.start ? "alert" : undefined}
+                className={`mt-1 ${dateErrors.start ? "text-sm text-red-600" : "text-xs text-gray-500"}`}
+              >
+                {dateErrors.start ||
+                  "Select the current or a future date and time."}
+              </p>
+            </div>
+            <div>
+              <label htmlFor="registrationEnd" className="block font-medium">
+                Registration closes <span className="text-red-500">*</span>
+              </label>
               <input
+                id="registrationEnd"
                 type="datetime-local"
-                className={input}
+                className={`${input} mt-1 outline-none disabled:bg-gray-100 disabled:cursor-not-allowed ${dateErrors.end ? "border-red-500 bg-red-50 focus:ring-1 focus:ring-red-500" : "border-gray-300 focus:border-indigo-600"}`}
                 value={end}
-                onChange={(e) => setEnd(e.target.value)}
+                min={getMinEndDate(start, minStart)}
+                onChange={(e) => handleEndDate(e.target.value)}
+                onBlur={() =>
+                  setDateTouched((prev) => ({ ...prev, end: true }))
+                }
+                disabled={!!openingError}
+                aria-invalid={!!dateErrors.end}
+                aria-describedby="end-error"
+                required
               />
-            </label>
+              <p
+                id="end-error"
+                role={dateErrors.end ? "alert" : undefined}
+                className={`mt-1 ${dateErrors.end ? "text-sm text-red-600" : "text-xs text-gray-500"}`}
+              >
+                {dateErrors.end ||
+                  (openingError
+                    ? "Select a valid opening time first."
+                    : "Must be after the registration opening time.")}
+              </p>
+            </div>
           </div>
           <button
-            disabled={busy || !start || !end}
-            className={btn}
-            onClick={() =>
+            type="button"
+            disabled={busy}
+            className={`${btn} bg-indigo-600 text-white
+            hover:bg-indigo-700 transition-colors
+            disabled:opacity-50 disabled:cursor-not-allowed`}
+            onClick={() => {
+              setMessage("");
+              setError("");
+              if (!validateDates()) return;
+
               act(() =>
                 api.put(`/events/${id}/tickets`, {
                   tickets,
                   maxRegistrations: limit,
-                  registrationStart: new Date(start).toISOString(),
+                  registrationStart:
+                    start === localDate(savedStart)
+                      ? new Date(savedStart).toISOString()
+                      : new Date(start).toISOString(),
                   registrationEnd: new Date(end).toISOString(),
                 }),
-              )
-            }
+              );
+            }}
           >
-            Save tickets
+            {busy ? "Saving..." : "Save tickets"}
           </button>
         </section>
       )}
