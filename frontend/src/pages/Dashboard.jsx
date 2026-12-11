@@ -14,22 +14,6 @@ import {
 import api from "../services/api";
 
 
-// export default function Dashboard() {
-//   const [data,setData]=useState(null); 
-//   const [error,setError]=useState("");
-
-//   useEffect(()=>{api.get("/events/dashboard").then(r=>setData(r.data)).catch(e=>setError(e.response?.data?.message||"Unable to load dashboard"));},[]);
-
-//   const stats=[["Total events",data?.totalEvents??"—",CalendarDays],["Published events",data?.activeEvents??"—",Ticket],["Registrations",data?.totalRegistrations??"—",Users]];
-
-//   return <div className="mx-auto max-w-6xl"><div className="flex flex-wrap items-center justify-between gap-4"><div><p className="text-sm font-medium text-indigo-600">YOUR WORKSPACE</p><h1 className="mt-1 text-3xl font-bold">Dashboard</h1><p className="mt-2 text-slate-500">Here's what's happening with your events.</p></div><Link to="/events/new" className="flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white"><Plus size={18}/>Create event</Link></div>
-//     {error&&<p className="mt-5 rounded-xl bg-red-50 p-4 text-red-700">{error}</p>}
-//     <div className="mt-8 grid gap-4 sm:grid-cols-3">{stats.map(([label,value,Icon])=><div key={label} className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm"><div className="flex items-center justify-between"><span className="text-sm text-slate-500">{label}</span><span className="rounded-xl bg-indigo-50 p-3 text-indigo-600"><Icon size={20}/></span></div><div className="mt-4 text-3xl font-bold">{value}</div></div>)}</div>
-//     <div className="mt-8 grid gap-6 lg:grid-cols-2"><section className="rounded-2xl border border-slate-100 bg-white p-6"><h2 className="font-bold">Upcoming events</h2><div className="mt-4 space-y-3">{data?.upcomingEvents?.length?data.upcomingEvents.map(e=><div key={e._id} className="flex items-center justify-between rounded-xl bg-slate-50 p-4"><div><p className="font-semibold">{e.name}</p><p className="text-sm text-slate-500">{e.date?new Date(e.date).toLocaleDateString():"Date not set"}</p></div><Link to="/events" className="text-indigo-600"><ArrowUpRight/></Link></div>):<p className="py-8 text-center text-sm text-slate-400">No upcoming events yet.</p>}</div></section>
-//     <section className="rounded-2xl border border-slate-100 bg-white p-6"><h2 className="font-bold">Recent registrations</h2><div className="mt-4 space-y-3">{data?.recentRegistrations?.length?data.recentRegistrations.map(r=><div key={r._id} className="rounded-xl bg-slate-50 p-4"><p className="font-semibold">{r.participant?.get?.("fullName")||r.participant?.fullName||"Participant"}</p><p className="text-sm text-slate-500">{r.event?.name} · {new Date(r.createdAt).toLocaleDateString()}</p></div>):<p className="py-8 text-center text-sm text-slate-400">Registrations will appear here.</p>}</div></section></div>
-//   </div>;
-// }
-
 export default function Dashboard() {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");

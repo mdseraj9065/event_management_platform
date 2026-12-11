@@ -1,4 +1,4 @@
-const imageUrl = file => !file ? "" : /^https?:/.test(file.path) ? file.path : `${process.env.PUBLIC_API_URL || "http://localhost:5000"}/uploads/${file.filename}`;
+const imageUrl = file => !file ? "" : /^https?:/.test(file.path) ? file.path : `${process.env.PUBLIC_API_URL || "http://localhost:5001"}/uploads/${file.filename}`;
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import Organization from "../models/Organization.js";
@@ -29,7 +29,6 @@ export const register = asyncHandler(async (req, res) => {
   const url = imageUrl(req.file);
   const publicId = req.file.filename;
   const hashPass = await bcrypt.hash(password, 12);
-  console.log("hash password //////////", hashPass);
 
   const organization = await Organization.create({
     name, 
@@ -48,12 +47,16 @@ export const register = asyncHandler(async (req, res) => {
 });
 
 export const login = asyncHandler(async (req, res) => {
+
   const { password } = req.body;
   const email=typeof req.body.email==="string"?req.body.email.trim().toLowerCase():"";
   const organization = await Organization.findOne({ email }).select("+password");
+
   if (!organization || !(await bcrypt.compare(typeof password === "string" ? password : "", organization.password)))
     return res.status(401).json({ message: "Invalid email or password" });
+
   if (!organization.isActive) return res.status(403).json({ message: "Organization account is deactivated" });
+  
   res.json({ token: makeToken(organization.id), organization: { id: organization.id, name: organization.name, email: organization.email } });
 });
 

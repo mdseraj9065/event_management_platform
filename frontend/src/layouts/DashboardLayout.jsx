@@ -1,9 +1,12 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { CalendarDays, LayoutDashboard, Plus, LogOut, Ticket } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+
 export default function DashboardLayout() {
-  const { organization, logout } = useAuth(); const navigate = useNavigate();
+  const { organization, logout } = useAuth(); 
+  const navigate = useNavigate();
   const link = "flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium";
+  
   return <div className="min-h-screen md:flex">
     <aside className="w-full bg-slate-950 p-5 text-white md:min-h-screen md:w-64">
       <div className="mb-8 text-2xl font-black tracking-tight">evently<span className="text-indigo-400">.</span></div>
